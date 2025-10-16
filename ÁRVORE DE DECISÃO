@@ -1,0 +1,114 @@
+# ===========================================================
+# 🚀 ATV_IA_05A - ÁRVORE DE DECISÃO
+# Disciplina: Inteligência Artificial
+# Professor: Ricardo Bicalho
+# Data: Out/2025
+# Autor: * Isadora Ribeiro 42322274
+#* Pedro Henrique Xavier De Souza Rocha 4251922018
+#* Rosália Pereira Santos 
+#* Erick Vinícius Santana Marques
+#* Rafaela Syang Pena Lima 
+#* Otavio Junior 42410140
+#* Quéren Hapuque Santos Geraldo
+#* Italo gabriel sobreira silva 42420299 
+# ===========================================================
+
+# ---- Importação de bibliotecas ----
+from sklearn import datasets, tree
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import display
+
+# ---- 1. Carregar dataset Iris ----
+iris = datasets.load_iris()
+X = iris.data
+y = iris.target
+
+print("===== INÍCIO DOS TESTES COM ÁRVORE DE DECISÃO =====\n")
+print("Dataset usado: Iris (150 amostras, 3 classes)\n")
+
+# ===========================================================
+# 2. TESTE DAS PROPORÇÕES DE TREINO/TESTE
+# ===========================================================
+test_sizes = [0.10, 0.50, 0.75, 0.90]
+resultados_split = []
+
+print("===== TESTES DE PROPORÇÃO TREINO/TESTE =====\n")
+
+for t in test_sizes:
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=t, random_state=42)
+    clf = tree.DecisionTreeClassifier(criterion='entropy', max_depth=3, random_state=42)
+    clf.fit(X_train, y_train)
+    y_pred = clf.predict(X_test)
+    acc = accuracy_score(y_test, y_pred)
+    resultados_split.append({"Proporção teste": t, "Acurácia": acc})
+    print(f"Test_size={t:.2f} → Acurácia: {acc:.4f}")
+
+# Criar DataFrame e exibir
+df_split = pd.DataFrame(resultados_split)
+print("\nTabela de resultados (Treino/Teste):")
+display(df_split)
+
+# Plotar gráfico
+plt.figure(figsize=(6,4))
+plt.plot(df_split["Proporção teste"], df_split["Acurácia"], marker='o', color='royalblue')
+plt.title("Efeito da proporção treino/teste na acurácia")
+plt.xlabel("Proporção de teste")
+plt.ylabel("Acurácia")
+plt.grid(True)
+plt.show()
+
+# ===========================================================
+# 3. TESTE DAS PROFUNDIDADES (ENTROPIA)
+# ===========================================================
+depths = [1, 2, 4, None]
+resultados_depth = []
+
+print("\n===== TESTES DE PROFUNDIDADE (max_depth) =====\n")
+
+for d in depths:
+    clf = tree.DecisionTreeClassifier(criterion='entropy', max_depth=d, random_state=42)
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)
+    clf.fit(X_train, y_train)
+    y_pred = clf.predict(X_test)
+    acc = accuracy_score(y_test, y_pred)
+    resultados_depth.append({"Profundidade": d if d else "Ilimitado", "Acurácia": acc})
+    print(f"max_depth={d if d else 'Ilimitado'} → Acurácia: {acc:.4f}")
+
+# Criar DataFrame e exibir
+df_depth = pd.DataFrame(resultados_depth)
+print("\nTabela de resultados (Profundidade da árvore):")
+display(df_depth)
+
+# Plotar gráfico
+plt.figure(figsize=(6,4))
+plt.plot(
+    [str(d) for d in df_depth["Profundidade"]],
+    df_depth["Acurácia"],
+    marker='o',
+    color='darkorange'
+)
+plt.title("Efeito da profundidade da árvore na acurácia")
+plt.xlabel("Profundidade (max_depth)")
+plt.ylabel("Acurácia")
+plt.grid(True)
+plt.show()
+
+# ===========================================================
+# 4. ANÁLISE AUTOMÁTICA
+# ===========================================================
+print("\n===== ANÁLISE AUTOMÁTICA DOS RESULTADOS =====\n")
+
+melhor_split = df_split.loc[df_split['Acurácia'].idxmax()]
+melhor_depth = df_depth.loc[df_depth['Acurácia'].idxmax()]
+
+print(f"🔹 Melhor proporção treino/teste: {melhor_split['Proporção teste']} → Acurácia: {melhor_split['Acurácia']:.4f}")
+print(f"🔹 Melhor profundidade: {melhor_depth['Profundidade']} → Acurácia: {melhor_depth['Acurácia']:.4f}\n")
+
+print("💬 Interpretação:")
+print("- Quanto menor a proporção de teste (ou seja, mais dados para treino), maior tende a ser a acurácia.")
+print("- Árvores mais profundas aprendem melhor os dados de treino, mas podem gerar overfitting.")
+print("- O uso do critério 'entropy' permite medir a pureza dos nós com base em informação teórica.")
+print("- A escolha ideal de max_depth e test_size depende do equilíbrio entre generalização e precisão.")
